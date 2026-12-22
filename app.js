@@ -810,9 +810,12 @@
     });
   });
 
-  function buildBalancedPool(count) {
+  function buildBalancedPool(count, shuffleQ) {
     const base = activeQuestions();
-    const groups = TOPICS.map(t => shuffle(base.filter(q => q.topic === t.id)));
+    const groups = TOPICS.map(t => {
+      const items = base.filter(q => q.topic === t.id);
+      return shuffleQ ? shuffle(items) : items;
+    });
     const result = [];
     let round = 0;
     while (result.length < count) {
@@ -826,7 +829,7 @@
       if (!added) break;
       round += 1;
     }
-    return shuffle(result);
+    return shuffleQ ? shuffle(result) : result;
   }
 
   function startExam() {
@@ -835,15 +838,18 @@
     const count = Math.max(5, Math.min(maxLen, parseInt($('#examCustomCount').value, 10) || 20));
     const mins = Math.max(1, Math.min(240, parseInt($('#examCustomMins').value, 10) || 15));
     const scope = $('#examScope').value;
+    const shuffleQ = $('#examShuffleQ').checked;
     const shuffleOpt = $('#examShuffleOpt').checked;
 
     let pool;
     if (scope === 'balanced') {
-      pool = buildBalancedPool(count);
+      pool = buildBalancedPool(count, shuffleQ);
     } else if (scope === 'all') {
-      pool = shuffle(filterByScope('all')).slice(0, count);
+      const items = filterByScope('all');
+      pool = (shuffleQ ? shuffle(items) : items).slice(0, count);
     } else {
-      pool = shuffle(filterByScope(scope)).slice(0, count);
+      const items = filterByScope(scope);
+      pool = (shuffleQ ? shuffle(items) : items).slice(0, count);
     }
     if (pool.length === 0) return showToast('Không đủ câu hỏi trong phạm vi đã chọn.');
 
@@ -1309,8 +1315,9 @@
   $('#bankPracticeFilteredBtn').addEventListener('click', () => {
     const list = getFilteredBank();
     if (list.length === 0) return showToast('Không có câu hỏi nào để luyện tập.');
+    const shouldShuffle = $('#practiceShuffleQ').checked;
     switchView('practice');
-    startPracticeSession(shuffle(list));
+    startPracticeSession(shouldShuffle ? shuffle(list) : list);
   });
 
   // ==================== KEYBOARD SHORTCUTS ====================
