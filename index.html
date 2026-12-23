@@ -176,6 +176,7 @@
             <span>Phạm vi câu hỏi</span>
             <select id="practiceScope">
               <option value="all">Tất cả chủ đề</option>
+              <option value="range">Khoảng câu (từ câu → đến câu)</option>
               <option value="cndvbc">Chủ nghĩa duy vật &amp; Vật chất - Ý thức</option>
               <option value="pbcdv">Phép biện chứng duy vật</option>
               <option value="llnt">Lý luận nhận thức &amp; Thực tiễn</option>
@@ -195,6 +196,20 @@
               <option value="999">Tất cả câu phù hợp</option>
             </select>
           </label>
+        </div>
+        <div id="practiceRangeRow" class="range-box hidden">
+          <div class="range-inputs">
+            <label class="field">
+              <span>Từ câu</span>
+              <input type="number" id="practiceFrom" min="1" max="150" value="1" />
+            </label>
+            <span class="range-sep" aria-hidden="true">→</span>
+            <label class="field">
+              <span>Đến câu</span>
+              <input type="number" id="practiceTo" min="1" max="150" value="50" />
+            </label>
+          </div>
+          <div class="range-chips" id="practiceRangeChips"></div>
         </div>
         <div class="toggle-row">
           <label class="check-label">
@@ -318,6 +333,20 @@
               <option value="dvls">Chủ nghĩa duy vật lịch sử</option>
             </select>
           </label>
+        </div>
+        <div id="practiceRangeRow" class="range-box hidden">
+          <div class="range-inputs">
+            <label class="field">
+              <span>Từ câu</span>
+              <input type="number" id="practiceFrom" min="1" max="150" value="1" />
+            </label>
+            <span class="range-sep" aria-hidden="true">→</span>
+            <label class="field">
+              <span>Đến câu</span>
+              <input type="number" id="practiceTo" min="1" max="150" value="50" />
+            </label>
+          </div>
+          <div class="range-chips" id="practiceRangeChips"></div>
         </div>
         <div class="toggle-row">
           <label class="check-label">

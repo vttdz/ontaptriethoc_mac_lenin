@@ -893,14 +893,96 @@
   // ==================== PRACTICE MODE ====================
   let pSession = null; // { items, idx, right, wrong, streak, maxStreak, startedAt }
 
+  function getPracticeRangeBounds() {
+    const list = activeQuestions();
+    const nums = list.map(q => q.origNum ?? q.id);
+    return {
+      min: nums.length ? Math.min(...nums) : 1,
+      max: nums.length ? Math.max(...nums) : 150
+    };
+  }
+
+  function getPracticeRangePool() {
+    const { min, max } = getPracticeRangeBounds();
+    let from = parseInt($('#practiceFrom').value, 10);
+    let to = parseInt($('#practiceTo').value, 10);
+    if (Number.isNaN(from)) from = min;
+    if (Number.isNaN(to)) to = max;
+    from = Math.max(min, Math.min(max, from));
+    to = Math.max(min, Math.min(max, to));
+    if (from > to) [from, to] = [to, from];
+    return activeQuestions().filter(q => {
+      const n = q.origNum ?? q.id;
+      return n >= from && n <= to;
+    });
+  }
+
+  function renderPracticeRangeChips() {
+    const { min, max } = getPracticeRangeBounds();
+    $('#practiceFrom').min = String(min);
+    $('#practiceFrom').max = String(max);
+    $('#practiceTo').min = String(min);
+    $('#practiceTo').max = String(max);
+
+    if (parseInt($('#practiceTo').value, 10) > max) $('#practiceTo').value = String(max);
+    if (parseInt($('#practiceFrom').value, 10) > max) $('#practiceFrom').value = String(min);
+
+    const chunks = [];
+    for (let start = 1; start <= max; start += 50) {
+      const end = Math.min(max, start + 49);
+      chunks.push([start, end]);
+    }
+
+    const curFrom = parseInt($('#practiceFrom').value, 10);
+    const curTo = parseInt($('#practiceTo').value, 10);
+
+    $('#practiceRangeChips').innerHTML = chunks.map(([a, b]) => `
+      <button class="chip ${curFrom === a && curTo === b ? 'active' : ''}" data-from="${a}" data-to="${b}" type="button">Câu ${a}–${b}</button>
+    `).join('');
+
+    $$('#practiceRangeChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $('#practiceFrom').value = btn.dataset.from;
+        $('#practiceTo').value = btn.dataset.to;
+        renderPracticeRangeChips();
+        updatePracticeMatchInfo();
+      });
+    });
+  }
+
   function updatePracticeMatchInfo() {
     const scope = $('#practiceScope').value;
+    const isRange = scope === 'range';
+    $('#practiceRangeRow').classList.toggle('hidden', !isRange);
+    if (isRange) {
+      renderPracticeRangeChips();
+      const pool = getPracticeRangePool();
+      const from = Math.min(parseInt($('#practiceFrom').value, 10) || 1, parseInt($('#practiceTo').value, 10) || 1);
+      const to = Math.max(parseInt($('#practiceFrom').value, 10) || 1, parseInt($('#practiceTo').value, 10) || 1);
+      $('#practiceMatchInfo').textContent = pool.length > 0
+        ? `Sẵn sàng ${pool.length} câu (từ câu ${from} đến ${to} · ${activeSetInfo().short})`
+        : 'Không có câu nào trong khoảng này';
+      return;
+    }
     const matches = filterByScope(scope).length;
     $('#practiceMatchInfo').textContent = matches > 0
       ? `Có ${matches} câu phù hợp (${activeSetInfo().short})`
       : 'Không có câu nào khớp bộ lọc này';
   }
-  $('#practiceScope').addEventListener('change', updatePracticeMatchInfo);
+  $('#practiceScope').addEventListener('change', () => {
+    if ($('#practiceScope').value === 'range') {
+      $('#practiceCount').value = '999';
+    }
+    updatePracticeMatchInfo();
+  });
+  $('#practiceFrom').addEventListener('input', () => {
+    renderPracticeRangeChips();
+    updatePracticeMatchInfo();
+  });
+  $('#practiceTo').addEventListener('input', () => {
+    renderPracticeRangeChips();
+    updatePracticeMatchInfo();
+  });
 
   function startPracticeSession(customList) {
     const shuffleQ = $('#practiceShuffleQ').checked;
@@ -911,7 +993,7 @@
     } else {
       const scope = $('#practiceScope').value;
       const maxCount = parseInt($('#practiceCount').value, 10) || 20;
-      pool = filterByScope(scope);
+      pool = scope === 'range' ? getPracticeRangePool() : filterByScope(scope);
       if (pool.length === 0) {
         showToast('Không có câu hỏi nào trong phạm vi đã chọn.');
         return;
