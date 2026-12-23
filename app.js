@@ -1023,6 +1023,8 @@
       btn.addEventListener('click', () => {
         $('#practiceFrom').value = btn.dataset.from;
         $('#practiceTo').value = btn.dataset.to;
+        $('#practiceScope').value = 'range';
+        $('#practiceCount').value = '999';
         renderPracticeRangeChips();
         updatePracticeMatchInfo();
       });
@@ -1032,17 +1034,21 @@
   function updatePracticeMatchInfo() {
     const scope = $('#practiceScope').value;
     const isRange = scope === 'range';
-    $('#practiceRangeRow').classList.toggle('hidden', !isRange);
+    $('#practiceRangeRow').classList.remove('hidden');
+    $('#practiceRangeRow').classList.toggle('active', isRange);
+    renderPracticeRangeChips();
+
     if (isRange) {
-      renderPracticeRangeChips();
       const pool = getPracticeRangePool();
       const from = Math.min(parseInt($('#practiceFrom').value, 10) || 1, parseInt($('#practiceTo').value, 10) || 1);
       const to = Math.max(parseInt($('#practiceFrom').value, 10) || 1, parseInt($('#practiceTo').value, 10) || 1);
+      $('#practiceRangeHint').textContent = `Đang áp dụng: ${pool.length} câu`;
       $('#practiceMatchInfo').textContent = pool.length > 0
         ? `Sẵn sàng ${pool.length} câu (từ câu ${from} đến ${to} · ${activeSetInfo().short})`
         : 'Không có câu nào trong khoảng này';
       return;
     }
+    $('#practiceRangeHint').textContent = 'Nhập số hoặc bấm nút bên dưới để luyện theo khoảng';
     const matches = filterByScope(scope).length;
     $('#practiceMatchInfo').textContent = matches > 0
       ? `Có ${matches} câu phù hợp (${activeSetInfo().short})`
@@ -1055,10 +1061,14 @@
     updatePracticeMatchInfo();
   });
   $('#practiceFrom').addEventListener('input', () => {
+    $('#practiceScope').value = 'range';
+    $('#practiceCount').value = '999';
     renderPracticeRangeChips();
     updatePracticeMatchInfo();
   });
   $('#practiceTo').addEventListener('input', () => {
+    $('#practiceScope').value = 'range';
+    $('#practiceCount').value = '999';
     renderPracticeRangeChips();
     updatePracticeMatchInfo();
   });
