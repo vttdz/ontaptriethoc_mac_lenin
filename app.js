@@ -23,6 +23,8 @@
       sound: true,
       autoNext: false,
       autoDelay: 1.5,
+      examAutoNext: false,
+      examAutoDelay: 0.8,
       activeSet: 'set150',
       // stats[id] = { correct: number, wrong: number, lastResult: 'ok'|'wrong'|null, box: 0|1|2|3 }
       stats: {},
@@ -45,6 +47,10 @@
         autoDelay: Number.isFinite(Number(parsed.autoDelay))
           ? Math.max(0.5, Math.min(10, Number(parsed.autoDelay)))
           : 1.5,
+        examAutoNext: Boolean(parsed.examAutoNext),
+        examAutoDelay: Number.isFinite(Number(parsed.examAutoDelay))
+          ? Math.max(0.5, Math.min(10, Number(parsed.examAutoDelay)))
+          : 0.8,
         activeSet: parsed.activeSet === 'set300' ? 'set300' : 'set150',
         stats: parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {},
         flagged: Array.isArray(parsed.flagged) ? parsed.flagged : [],
@@ -609,6 +615,7 @@
   function applySetSwitch(targetSet) {
     if (targetSet === state.activeSet) return;
     cancelAutoNext();
+    cancelExamAutoNext();
     // Save any active in-progress session before switching
     if (pSession && !$('#practiceRunner').classList.contains('hidden')) {
       persistPracticeSession();
@@ -654,6 +661,7 @@
   let activeView = 'dashboard';
   function switchView(name) {
     if (name !== 'practice') cancelAutoNext();
+    if (name !== 'exam') cancelExamAutoNext();
     activeView = name;
     $$('.view').forEach(v => v.classList.toggle('active', v.id === `view-${name}`));
     $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
@@ -1285,6 +1293,78 @@
 
   // ==================== EXAM MODE ====================
   let eSession = null; // { label, items, idx, totalSec, remainSec, timerId, startedAt, reviewFilter }
+  let examAutoNextTimer = null;
+
+  function syncExamAutoNextUI() {
+    const chk = $('#examAutoNext');
+    const inp = $('#examAutoDelay');
+    const wrap = $('#examAutoDelayWrap');
+    if (chk) chk.checked = Boolean(state.examAutoNext);
+    if (inp) inp.value = String(state.examAutoDelay);
+    if (wrap) wrap.classList.toggle('disabled', !state.examAutoNext);
+  }
+
+  function cancelExamAutoNext() {
+    if (examAutoNextTimer) {
+      clearTimeout(examAutoNextTimer);
+      examAutoNextTimer = null;
+    }
+    const barWrap = $('#examAutoBarWrap');
+    const barFill = $('#examAutoBarFill');
+    if (barWrap) barWrap.classList.add('hidden');
+    if (barFill) barFill.style.animation = 'none';
+  }
+
+  function scheduleExamAutoNext() {
+    cancelExamAutoNext();
+    if (!state.examAutoNext || !eSession || eSession.finished) return;
+    // Do not auto-submit on the last question
+    if (eSession.idx >= eSession.items.length - 1) return;
+    const delaySec = Math.max(0.5, Math.min(10, Number(state.examAutoDelay) || 0.8));
+    const barWrap = $('#examAutoBarWrap');
+    const barFill = $('#examAutoBarFill');
+    if (barWrap && barFill) {
+      barWrap.classList.remove('hidden');
+      barFill.style.animation = 'none';
+      void barFill.offsetWidth;
+      barFill.style.animation = `autoCountdown ${delaySec}s linear forwards`;
+    }
+    examAutoNextTimer = setTimeout(() => {
+      examAutoNextTimer = null;
+      if (!eSession || eSession.finished || activeView !== 'exam' || $('#examRunner').classList.contains('hidden')) return;
+      if (eSession.idx < eSession.items.length - 1) {
+        eSession.idx += 1;
+        persistExamSession();
+        renderExamQuestion();
+        renderExamGrid();
+      }
+    }, delaySec * 1000);
+  }
+
+  $('#examAutoNext').addEventListener('change', () => {
+    state.examAutoNext = $('#examAutoNext').checked;
+    saveState();
+    syncExamAutoNextUI();
+    if (!state.examAutoNext) cancelExamAutoNext();
+  });
+
+  $('#examAutoDelay').addEventListener('input', () => {
+    const val = parseFloat($('#examAutoDelay').value);
+    if (Number.isFinite(val)) {
+      state.examAutoDelay = Math.max(0.5, Math.min(10, val));
+      saveState();
+    }
+  });
+  $('#examAutoDelay').addEventListener('blur', syncExamAutoNextUI);
+
+  function chooseExamOption(idx) {
+    if (!eSession || eSession.finished) return;
+    eSession.items[eSession.idx].chosenIdx = idx;
+    persistExamSession();
+    renderExamQuestion();
+    renderExamGrid();
+    scheduleExamAutoNext();
+  }
 
   function updateExamSetupNote() {
     const maxLen = activeQuestions().length || 1;
@@ -1423,7 +1503,9 @@
 
     $$('#examGrid .q-dot').forEach(btn => {
       btn.addEventListener('click', () => {
+        cancelExamAutoNext();
         eSession.idx = Number(btn.dataset.idx);
+        persistExamSession();
         renderExamQuestion();
         renderExamGrid();
       });
@@ -1452,12 +1534,7 @@
     `).join('');
 
     $$('#examOptions .opt-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        item.chosenIdx = Number(btn.dataset.idx);
-        persistExamSession();
-        renderExamQuestion();
-        renderExamGrid();
-      });
+      btn.addEventListener('click', () => chooseExamOption(Number(btn.dataset.idx)));
     });
 
     $('#examPrevBtn').disabled = eSession.idx === 0;
@@ -1475,6 +1552,7 @@
 
   function submitExam() {
     if (!eSession) return;
+    cancelExamAutoNext();
     eSession.finished = true;
     clearSavedExam();
     if (eSession.timerId) {
@@ -1597,6 +1675,7 @@
   $('#startExamBtn').addEventListener('click', startExam);
   $('#examSaveExitBtn').addEventListener('click', () => {
     if (!eSession) return;
+    cancelExamAutoNext();
     persistExamSession();
     if (eSession.timerId) {
       clearInterval(eSession.timerId);
@@ -1610,6 +1689,7 @@
   $('#examSubmitBtn').addEventListener('click', requestSubmitExam);
   $('#examPrevBtn').addEventListener('click', () => {
     if (!eSession || eSession.idx === 0) return;
+    cancelExamAutoNext();
     eSession.idx -= 1;
     persistExamSession();
     renderExamQuestion();
@@ -1617,6 +1697,7 @@
   });
   $('#examNextBtn').addEventListener('click', () => {
     if (!eSession) return;
+    cancelExamAutoNext();
     if (eSession.idx >= eSession.items.length - 1) requestSubmitExam();
     else {
       eSession.idx += 1;
@@ -1627,6 +1708,7 @@
   });
   $('#examClearChoiceBtn').addEventListener('click', () => {
     if (!eSession) return;
+    cancelExamAutoNext();
     eSession.items[eSession.idx].chosenIdx = null;
     persistExamSession();
     renderExamQuestion();
@@ -1879,18 +1961,20 @@
     if (activeView === 'exam' && !$('#examRunner').classList.contains('hidden') && eSession) {
       const idxMap = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
       if (key in idxMap) {
-        eSession.items[eSession.idx].chosenIdx = idxMap[key];
-        renderExamQuestion();
-        renderExamGrid();
+        chooseExamOption(idxMap[key]);
       } else if (e.key === 'ArrowRight') {
         if (eSession.idx < eSession.items.length - 1) {
+          cancelExamAutoNext();
           eSession.idx += 1;
+          persistExamSession();
           renderExamQuestion();
           renderExamGrid();
         }
       } else if (e.key === 'ArrowLeft') {
         if (eSession.idx > 0) {
+          cancelExamAutoNext();
           eSession.idx -= 1;
+          persistExamSession();
           renderExamQuestion();
           renderExamGrid();
         }
@@ -1931,6 +2015,7 @@
 
   // ==================== INIT ====================
   syncAutoNextUI();
+  syncExamAutoNextUI();
   renderDashboard();
   renderResumeBanners();
   updatePracticeMatchInfo();
