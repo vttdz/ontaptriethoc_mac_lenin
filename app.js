@@ -22,7 +22,8 @@
       theme: 'light',
       sound: true,
       autoNext: false,
-      autoDelay: 1.5,
+      autoDelayRight: 1,
+      autoDelayWrong: 3,
       examAutoNext: false,
       examAutoDelay: 0.8,
       activeSet: 'set150',
@@ -44,9 +45,12 @@
         theme: parsed.theme === 'dark' ? 'dark' : 'light',
         sound: parsed.sound !== false,
         autoNext: Boolean(parsed.autoNext),
-        autoDelay: Number.isFinite(Number(parsed.autoDelay))
-          ? Math.max(0.5, Math.min(10, Number(parsed.autoDelay)))
-          : 1.5,
+        autoDelayRight: Number.isFinite(Number(parsed.autoDelayRight))
+          ? Math.max(0.3, Math.min(10, Number(parsed.autoDelayRight)))
+          : (Number.isFinite(Number(parsed.autoDelay)) ? Math.max(0.3, Math.min(10, Number(parsed.autoDelay))) : 1),
+        autoDelayWrong: Number.isFinite(Number(parsed.autoDelayWrong))
+          ? Math.max(0.3, Math.min(10, Number(parsed.autoDelayWrong)))
+          : 3,
         examAutoNext: Boolean(parsed.examAutoNext),
         examAutoDelay: Number.isFinite(Number(parsed.examAutoDelay))
           ? Math.max(0.5, Math.min(10, Number(parsed.examAutoDelay)))
@@ -912,10 +916,12 @@
 
   function syncAutoNextUI() {
     const chk = $('#practiceAutoNext');
-    const inp = $('#practiceAutoDelay');
+    const inpRight = $('#practiceAutoDelayRight');
+    const inpWrong = $('#practiceAutoDelayWrong');
     const wrap = $('#practiceAutoDelayWrap');
     if (chk) chk.checked = Boolean(state.autoNext);
-    if (inp) inp.value = String(state.autoDelay);
+    if (inpRight) inpRight.value = String(state.autoDelayRight);
+    if (inpWrong) inpWrong.value = String(state.autoDelayWrong);
     if (wrap) wrap.classList.toggle('disabled', !state.autoNext);
   }
 
@@ -929,17 +935,21 @@
     if (barWrap) barWrap.classList.add('hidden');
     if (barFill) {
       barFill.style.animation = 'none';
+      barFill.classList.remove('is-ok', 'is-wrong');
     }
   }
 
-  function scheduleAutoNext() {
+  function scheduleAutoNext(isCorrect) {
     cancelAutoNext();
     if (!state.autoNext || !pSession) return;
-    const delaySec = Math.max(0.5, Math.min(10, Number(state.autoDelay) || 1.5));
+    const rawDelay = isCorrect ? Number(state.autoDelayRight) : Number(state.autoDelayWrong);
+    const delaySec = Math.max(0.3, Math.min(10, Number.isFinite(rawDelay) ? rawDelay : (isCorrect ? 1 : 3)));
     const barWrap = $('#practiceAutoBarWrap');
     const barFill = $('#practiceAutoBarFill');
     if (barWrap && barFill) {
       barWrap.classList.remove('hidden');
+      barFill.classList.toggle('is-ok', Boolean(isCorrect));
+      barFill.classList.toggle('is-wrong', !isCorrect);
       barFill.style.animation = 'none';
       void barFill.offsetWidth;
       barFill.style.animation = `autoCountdown ${delaySec}s linear forwards`;
@@ -963,14 +973,23 @@
     if (!state.autoNext) cancelAutoNext();
   });
 
-  $('#practiceAutoDelay').addEventListener('input', () => {
-    const val = parseFloat($('#practiceAutoDelay').value);
+  $('#practiceAutoDelayRight').addEventListener('input', () => {
+    const val = parseFloat($('#practiceAutoDelayRight').value);
     if (Number.isFinite(val)) {
-      state.autoDelay = Math.max(0.5, Math.min(10, val));
+      state.autoDelayRight = Math.max(0.3, Math.min(10, val));
       saveState();
     }
   });
-  $('#practiceAutoDelay').addEventListener('blur', syncAutoNextUI);
+  $('#practiceAutoDelayRight').addEventListener('blur', syncAutoNextUI);
+
+  $('#practiceAutoDelayWrong').addEventListener('input', () => {
+    const val = parseFloat($('#practiceAutoDelayWrong').value);
+    if (Number.isFinite(val)) {
+      state.autoDelayWrong = Math.max(0.3, Math.min(10, val));
+      saveState();
+    }
+  });
+  $('#practiceAutoDelayWrong').addEventListener('blur', syncAutoNextUI);
 
   function getPracticeRangeBounds() {
     const list = activeQuestions();
@@ -1206,7 +1225,7 @@
     recordAttempt(item.id, ok);
     persistPracticeSession();
     renderPracticeQuestion(true);
-    scheduleAutoNext();
+    scheduleAutoNext(ok);
   }
 
   function finishPracticeSession() {

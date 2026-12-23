@@ -230,11 +230,18 @@
             <input type="checkbox" id="practiceAutoNext" />
             <span>Tự động chuyển câu sau khi chọn đáp án</span>
           </label>
-          <label class="auto-delay-wrap" id="practiceAutoDelayWrap" for="practiceAutoDelay">
-            <span>Thời gian chờ:</span>
-            <input type="number" id="practiceAutoDelay" min="0.5" max="10" step="0.1" value="1.5" />
-            <span>giây</span>
-          </label>
+          <div class="auto-delay-group" id="practiceAutoDelayWrap">
+            <label class="auto-delay-wrap delay-ok" for="practiceAutoDelayRight">
+              <span>Đúng:</span>
+              <input type="number" id="practiceAutoDelayRight" min="0.3" max="10" step="0.1" value="1" />
+              <span>giây</span>
+            </label>
+            <label class="auto-delay-wrap delay-wrong" for="practiceAutoDelayWrong">
+              <span>Sai:</span>
+              <input type="number" id="practiceAutoDelayWrong" min="0.3" max="10" step="0.1" value="3" />
+              <span>giây</span>
+            </label>
+          </div>
         </div>
         <div class="panel-footer">
           <span class="muted-text" id="practiceMatchInfo">Sẵn sàng 449 câu hỏi</span>

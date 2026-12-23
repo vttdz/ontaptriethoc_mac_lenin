@@ -834,14 +834,42 @@ input[type="search"]:hover {
   margin-bottom: 22px;
 }
 
+.auto-delay-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-left: auto;
+  transition: opacity 0.15s ease;
+}
+
+.auto-delay-group.disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
 .auto-delay-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   font-size: 0.88rem;
   color: var(--ink-muted);
   margin-left: auto;
   transition: opacity 0.15s ease;
+}
+
+.auto-delay-group .auto-delay-wrap {
+  margin-left: 0;
+}
+
+.auto-delay-wrap.delay-ok > span:first-child {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.auto-delay-wrap.delay-wrong > span:first-child {
+  color: var(--wrong);
+  font-weight: 600;
 }
 
 .auto-delay-wrap.disabled {
@@ -850,7 +878,7 @@ input[type="search"]:hover {
 }
 
 .auto-delay-wrap input[type="number"] {
-  width: 68px;
+  width: 66px;
   padding: 5px 8px;
   text-align: center;
   font-weight: 600;
@@ -871,6 +899,14 @@ input[type="search"]:hover {
   background: var(--accent);
   border-radius: 999px;
   transform-origin: left center;
+}
+
+.auto-progress-fill.is-ok {
+  background: var(--ok);
+}
+
+.auto-progress-fill.is-wrong {
+  background: var(--wrong);
 }
 
 @keyframes autoCountdown {
