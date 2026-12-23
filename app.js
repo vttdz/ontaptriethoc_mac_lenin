@@ -21,6 +21,8 @@
     return {
       theme: 'light',
       sound: true,
+      autoNext: false,
+      autoDelay: 1.5,
       activeSet: 'set150',
       // stats[id] = { correct: number, wrong: number, lastResult: 'ok'|'wrong'|null, box: 0|1|2|3 }
       stats: {},
@@ -39,6 +41,10 @@
       return {
         theme: parsed.theme === 'dark' ? 'dark' : 'light',
         sound: parsed.sound !== false,
+        autoNext: Boolean(parsed.autoNext),
+        autoDelay: Number.isFinite(Number(parsed.autoDelay))
+          ? Math.max(0.5, Math.min(10, Number(parsed.autoDelay)))
+          : 1.5,
         activeSet: parsed.activeSet === 'set300' ? 'set300' : 'set150',
         stats: parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {},
         flagged: Array.isArray(parsed.flagged) ? parsed.flagged : [],
@@ -602,6 +608,7 @@
 
   function applySetSwitch(targetSet) {
     if (targetSet === state.activeSet) return;
+    cancelAutoNext();
     // Save any active in-progress session before switching
     if (pSession && !$('#practiceRunner').classList.contains('hidden')) {
       persistPracticeSession();
@@ -646,6 +653,7 @@
   // ==================== NAVIGATION ====================
   let activeView = 'dashboard';
   function switchView(name) {
+    if (name !== 'practice') cancelAutoNext();
     activeView = name;
     $$('.view').forEach(v => v.classList.toggle('active', v.id === `view-${name}`));
     $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
@@ -892,6 +900,69 @@
 
   // ==================== PRACTICE MODE ====================
   let pSession = null; // { items, idx, right, wrong, streak, maxStreak, startedAt }
+  let autoNextTimer = null;
+
+  function syncAutoNextUI() {
+    const chk = $('#practiceAutoNext');
+    const inp = $('#practiceAutoDelay');
+    const wrap = $('#practiceAutoDelayWrap');
+    if (chk) chk.checked = Boolean(state.autoNext);
+    if (inp) inp.value = String(state.autoDelay);
+    if (wrap) wrap.classList.toggle('disabled', !state.autoNext);
+  }
+
+  function cancelAutoNext() {
+    if (autoNextTimer) {
+      clearTimeout(autoNextTimer);
+      autoNextTimer = null;
+    }
+    const barWrap = $('#practiceAutoBarWrap');
+    const barFill = $('#practiceAutoBarFill');
+    if (barWrap) barWrap.classList.add('hidden');
+    if (barFill) {
+      barFill.style.animation = 'none';
+    }
+  }
+
+  function scheduleAutoNext() {
+    cancelAutoNext();
+    if (!state.autoNext || !pSession) return;
+    const delaySec = Math.max(0.5, Math.min(10, Number(state.autoDelay) || 1.5));
+    const barWrap = $('#practiceAutoBarWrap');
+    const barFill = $('#practiceAutoBarFill');
+    if (barWrap && barFill) {
+      barWrap.classList.remove('hidden');
+      barFill.style.animation = 'none';
+      void barFill.offsetWidth;
+      barFill.style.animation = `autoCountdown ${delaySec}s linear forwards`;
+    }
+    autoNextTimer = setTimeout(() => {
+      autoNextTimer = null;
+      if (!pSession || activeView !== 'practice' || $('#practiceRunner').classList.contains('hidden')) return;
+      if (pSession.idx >= pSession.items.length - 1) finishPracticeSession();
+      else {
+        pSession.idx += 1;
+        persistPracticeSession();
+        renderPracticeQuestion();
+      }
+    }, delaySec * 1000);
+  }
+
+  $('#practiceAutoNext').addEventListener('change', () => {
+    state.autoNext = $('#practiceAutoNext').checked;
+    saveState();
+    syncAutoNextUI();
+    if (!state.autoNext) cancelAutoNext();
+  });
+
+  $('#practiceAutoDelay').addEventListener('input', () => {
+    const val = parseFloat($('#practiceAutoDelay').value);
+    if (Number.isFinite(val)) {
+      state.autoDelay = Math.max(0.5, Math.min(10, val));
+      saveState();
+    }
+  });
+  $('#practiceAutoDelay').addEventListener('blur', syncAutoNextUI);
 
   function getPracticeRangeBounds() {
     const list = activeQuestions();
@@ -1117,10 +1188,12 @@
     recordAttempt(item.id, ok);
     persistPracticeSession();
     renderPracticeQuestion(true);
+    scheduleAutoNext();
   }
 
   function finishPracticeSession() {
     if (!pSession) return;
+    cancelAutoNext();
     clearSavedPractice();
     const total = pSession.items.length;
     const pct = total ? Math.round((pSession.right / total) * 100) : 0;
@@ -1162,6 +1235,7 @@
 
   $('#startPracticeBtn').addEventListener('click', () => startPracticeSession());
   $('#practiceExitBtn').addEventListener('click', () => {
+    cancelAutoNext();
     persistPracticeSession();
     $('#practiceRunner').classList.add('hidden');
     $('#practiceSummary').classList.add('hidden');
@@ -1179,12 +1253,14 @@
   });
   $('#practicePrevBtn').addEventListener('click', () => {
     if (!pSession || pSession.idx === 0) return;
+    cancelAutoNext();
     pSession.idx -= 1;
     persistPracticeSession();
     renderPracticeQuestion();
   });
   $('#practiceNextBtn').addEventListener('click', () => {
     if (!pSession) return;
+    cancelAutoNext();
     if (pSession.idx >= pSession.items.length - 1) finishPracticeSession();
     else {
       pSession.idx += 1;
@@ -1854,6 +1930,7 @@
   });
 
   // ==================== INIT ====================
+  syncAutoNextUI();
   renderDashboard();
   renderResumeBanners();
   updatePracticeMatchInfo();

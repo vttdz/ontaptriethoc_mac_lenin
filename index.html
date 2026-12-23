@@ -221,6 +221,17 @@
             <span>Trộn ngẫu nhiên đáp án A, B, C, D</span>
           </label>
         </div>
+        <div class="auto-next-row">
+          <label class="check-label">
+            <input type="checkbox" id="practiceAutoNext" />
+            <span>Tự động chuyển câu sau khi chọn đáp án</span>
+          </label>
+          <label class="auto-delay-wrap" id="practiceAutoDelayWrap" for="practiceAutoDelay">
+            <span>Thời gian chờ:</span>
+            <input type="number" id="practiceAutoDelay" min="0.5" max="10" step="0.1" value="1.5" />
+            <span>giây</span>
+          </label>
+        </div>
         <div class="panel-footer">
           <span class="muted-text" id="practiceMatchInfo">Sẵn sàng 449 câu hỏi</span>
           <button class="btn btn-primary" id="startPracticeBtn" type="button">Bắt đầu phiên luyện</button>
@@ -257,6 +268,9 @@
           <h2 class="q-stem" id="practiceStem"></h2>
           <div class="options-list" id="practiceOptions"></div>
           <div class="feedback-banner hidden" id="practiceFeedback" role="status" aria-live="polite"></div>
+          <div class="auto-progress-wrap hidden" id="practiceAutoBarWrap" aria-hidden="true">
+            <div class="auto-progress-fill" id="practiceAutoBarFill"></div>
+          </div>
           <div class="q-actions">
             <button class="btn btn-ghost" id="practicePrevBtn" type="button">← Câu trước</button>
             <span class="shortcut-hint">Phím tắt: 1–4 / A–D · F đánh dấu · Enter tiếp</span>
