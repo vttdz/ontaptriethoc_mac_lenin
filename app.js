@@ -20,11 +20,14 @@
   function defaultState() {
     return {
       theme: 'light',
+      sound: true,
       activeSet: 'set150',
       // stats[id] = { correct: number, wrong: number, lastResult: 'ok'|'wrong'|null, box: 0|1|2|3 }
       stats: {},
       flagged: [],
-      examHistory: [] // [{ setId, date, label, total, correct, wrong, blank, score10, durationSec }]
+      examHistory: [], // [{ setId, date, label, total, correct, wrong, blank, score10, durationSec }]
+      savedPractice: { set150: null, set300: null },
+      savedExam: { set150: null, set300: null }
     };
   }
 
@@ -35,10 +38,17 @@
       const parsed = JSON.parse(raw);
       return {
         theme: parsed.theme === 'dark' ? 'dark' : 'light',
+        sound: parsed.sound !== false,
         activeSet: parsed.activeSet === 'set300' ? 'set300' : 'set150',
         stats: parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {},
         flagged: Array.isArray(parsed.flagged) ? parsed.flagged : [],
-        examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : []
+        examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
+        savedPractice: parsed.savedPractice && typeof parsed.savedPractice === 'object'
+          ? { set150: parsed.savedPractice.set150 || null, set300: parsed.savedPractice.set300 || null }
+          : { set150: null, set300: null },
+        savedExam: parsed.savedExam && typeof parsed.savedExam === 'object'
+          ? { set150: parsed.savedExam.set150 || null, set300: parsed.savedExam.set300 || null }
+          : { set150: null, set300: null }
       };
     } catch {
       return defaultState();
@@ -228,7 +238,7 @@
     if (e.target === e.currentTarget) closeConfirm();
   });
 
-  // ==================== THEME ====================
+  // ==================== THEME & SOUND ====================
   function applyTheme() {
     if (state.theme === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
@@ -242,6 +252,99 @@
     applyTheme();
     saveState();
   });
+
+  function applySoundUI() {
+    const btn = $('#soundToggle');
+    if (btn) btn.classList.toggle('muted', !state.sound);
+  }
+  applySoundUI();
+  $('#soundToggle').addEventListener('click', () => {
+    state.sound = !state.sound;
+    applySoundUI();
+    saveState();
+    showToast(state.sound ? 'Đã bật âm thanh hiệu ứng.' : 'Đã tắt âm thanh hiệu ứng.');
+    if (state.sound) playFeedbackSound(true);
+  });
+
+  let audioCtx = null;
+  function playFeedbackSound(ok) {
+    if (!state.sound) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+
+      if (ok) {
+        // Gentle rising two-note chime
+        const notes = [523.25, 659.25];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.085);
+          gain.gain.setValueAtTime(0.0001, now + i * 0.085);
+          gain.gain.exponentialRampToValueAtTime(0.11, now + i * 0.085 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.085 + 0.24);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.085);
+          osc.stop(now + i * 0.085 + 0.26);
+        });
+      } else {
+        // Soft low two-tone miss sound
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.18);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      }
+    } catch {
+      // Ignore audio errors on restricted devices
+    }
+  }
+
+  function spawnCorrectBurst(targetEl) {
+    if (!targetEl) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = targetEl.getBoundingClientRect();
+    const cx = rect.left + Math.min(rect.width - 28, rect.width * 0.88);
+    const cy = rect.top + rect.height / 2;
+
+    const layer = document.createElement('div');
+    layer.className = 'burst-layer';
+    const colors = ['#246a4e', '#46a37a', '#8b2635', '#d99b26', '#5bc295'];
+    const count = 14;
+    for (let i = 0; i < count; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'burst-dot';
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+      const dist = 36 + Math.random() * 44;
+      dot.style.left = `${cx}px`;
+      dot.style.top = `${cy}px`;
+      dot.style.background = colors[i % colors.length];
+      dot.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+      dot.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+      layer.appendChild(dot);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), 700);
+  }
+
+  function replayClass(el, cls) {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
 
   // ==================== POMODORO TIMER ====================
   let pomoRunning = false;
@@ -307,8 +410,205 @@
     $('#bankSub').textContent = `Tìm kiếm trong ${list.length} câu hỏi của ${info.name} (không phân biệt dấu tiếng Việt).`;
   }
 
+  function persistPracticeSession() {
+    if (!pSession) return;
+    const elapsedSec = Math.floor((Date.now() - pSession.startedAt) / 1000);
+    state.savedPractice[state.activeSet] = {
+      items: pSession.items,
+      idx: pSession.idx,
+      right: pSession.right,
+      wrong: pSession.wrong,
+      streak: pSession.streak,
+      maxStreak: pSession.maxStreak,
+      elapsedSec,
+      savedAt: new Date().toISOString()
+    };
+    saveState();
+  }
+
+  function clearSavedPractice(setId = state.activeSet) {
+    state.savedPractice[setId] = null;
+    saveState();
+  }
+
+  function persistExamSession() {
+    if (!eSession || eSession.finished) return;
+    state.savedExam[state.activeSet] = {
+      label: eSession.label,
+      items: eSession.items,
+      idx: eSession.idx,
+      totalSec: eSession.totalSec,
+      remainSec: eSession.remainSec,
+      savedAt: new Date().toISOString()
+    };
+    saveState();
+  }
+
+  function clearSavedExam(setId = state.activeSet) {
+    state.savedExam[setId] = null;
+    saveState();
+  }
+
+  function resumePracticeSession() {
+    const saved = state.savedPractice[state.activeSet];
+    if (!saved || !Array.isArray(saved.items) || saved.items.length === 0) return;
+    pSession = {
+      items: saved.items,
+      idx: Math.max(0, Math.min(saved.items.length - 1, saved.idx || 0)),
+      right: saved.right || 0,
+      wrong: saved.wrong || 0,
+      streak: saved.streak || 0,
+      maxStreak: saved.maxStreak || 0,
+      startedAt: Date.now() - (saved.elapsedSec || 0) * 1000
+    };
+    switchView('practice');
+    $('#practiceSetup').classList.add('hidden');
+    $('#practiceSummary').classList.add('hidden');
+    $('#practiceRunner').classList.remove('hidden');
+    renderPracticeQuestion(false);
+    showToast(`Tiếp tục phiên luyện ở câu ${pSession.idx + 1} / ${pSession.items.length}.`);
+  }
+
+  function resumeExamSession() {
+    const saved = state.savedExam[state.activeSet];
+    if (!saved || !Array.isArray(saved.items) || saved.items.length === 0) return;
+    if (eSession?.timerId) clearInterval(eSession.timerId);
+    eSession = {
+      label: saved.label || 'Bài thi thử',
+      items: saved.items,
+      idx: Math.max(0, Math.min(saved.items.length - 1, saved.idx || 0)),
+      totalSec: saved.totalSec || 900,
+      remainSec: Math.max(1, saved.remainSec || 60),
+      timerId: null,
+      startedAt: Date.now(),
+      reviewFilter: 'all',
+      finished: false
+    };
+    switchView('exam');
+    $('#examSetup').classList.add('hidden');
+    $('#examResult').classList.add('hidden');
+    $('#examRunner').classList.remove('hidden');
+    $('#examLabelDisplay').textContent = eSession.label;
+    startExamTimer();
+    updateExamTimer();
+    renderExamQuestion();
+    renderExamGrid();
+    showToast(`Tiếp tục bài thi ở câu ${eSession.idx + 1} / ${eSession.items.length}.`);
+  }
+
+  function renderResumeBanners() {
+    const sp = state.savedPractice[state.activeSet];
+    const se = state.savedExam[state.activeSet];
+    const spAnswered = sp ? sp.items.filter(i => i.chosenIdx !== null).length : 0;
+    const seAnswered = se ? se.items.filter(i => i.chosenIdx !== null).length : 0;
+
+    // Dashboard area
+    const dashArea = $('#resumeArea');
+    const cards = [];
+    if (sp && Array.isArray(sp.items) && sp.items.length > 0) {
+      cards.push(`
+        <div class="resume-card">
+          <div class="resume-info">
+            <strong>Phiên luyện tập đang dở (${activeSetInfo().short})</strong>
+            <span>Đã trả lời ${spAnswered}/${sp.items.length} câu · Đang ở câu ${(sp.idx || 0) + 1}</span>
+          </div>
+          <div class="resume-actions">
+            <button class="btn btn-primary btn-sm" id="dashResumePracticeBtn" type="button">Tiếp tục làm</button>
+            <button class="btn btn-ghost btn-sm" id="dashDiscardPracticeBtn" type="button">Xóa</button>
+          </div>
+        </div>
+      `);
+    }
+    if (se && Array.isArray(se.items) && se.items.length > 0) {
+      cards.push(`
+        <div class="resume-card">
+          <div class="resume-info">
+            <strong>Bài thi thử đang dở: ${escapeHtml(se.label)}</strong>
+            <span>Đã chọn ${seAnswered}/${se.items.length} câu · Còn lại ${formatTime(se.remainSec)}</span>
+          </div>
+          <div class="resume-actions">
+            <button class="btn btn-primary btn-sm" id="dashResumeExamBtn" type="button">Tiếp tục thi</button>
+            <button class="btn btn-ghost btn-sm" id="dashDiscardExamBtn" type="button">Xóa</button>
+          </div>
+        </div>
+      `);
+    }
+    dashArea.classList.toggle('hidden', cards.length === 0);
+    dashArea.innerHTML = cards.join('');
+
+    $('#dashResumePracticeBtn')?.addEventListener('click', resumePracticeSession);
+    $('#dashDiscardPracticeBtn')?.addEventListener('click', () => {
+      clearSavedPractice();
+      renderResumeBanners();
+      showToast('Đã xóa phiên luyện đang dở.');
+    });
+    $('#dashResumeExamBtn')?.addEventListener('click', resumeExamSession);
+    $('#dashDiscardExamBtn')?.addEventListener('click', () => {
+      clearSavedExam();
+      renderResumeBanners();
+      showToast('Đã xóa bài thi đang dở.');
+    });
+
+    // Practice setup inline banner
+    const pBox = $('#practiceResumeBox');
+    if (sp && Array.isArray(sp.items) && sp.items.length > 0) {
+      pBox.classList.remove('hidden');
+      pBox.innerHTML = `
+        <div class="resume-info">
+          <strong>Bạn có phiên luyện đang lưu</strong>
+          <span>Đã làm ${spAnswered}/${sp.items.length} câu · Đang ở câu ${(sp.idx || 0) + 1} · Đúng ${sp.right || 0}</span>
+        </div>
+        <div class="resume-actions">
+          <button class="btn btn-primary btn-sm" id="pBoxResumeBtn" type="button">Tiếp tục làm</button>
+          <button class="btn btn-ghost btn-sm" id="pBoxDiscardBtn" type="button">Bỏ phiên</button>
+        </div>
+      `;
+      $('#pBoxResumeBtn').addEventListener('click', resumePracticeSession);
+      $('#pBoxDiscardBtn').addEventListener('click', () => {
+        clearSavedPractice();
+        renderResumeBanners();
+        showToast('Đã bỏ phiên luyện đã lưu.');
+      });
+    } else {
+      pBox.classList.add('hidden');
+      pBox.innerHTML = '';
+    }
+
+    // Exam setup inline banner
+    const eBox = $('#examResumeBox');
+    if (se && Array.isArray(se.items) && se.items.length > 0) {
+      eBox.classList.remove('hidden');
+      eBox.innerHTML = `
+        <div class="resume-info">
+          <strong>Bạn có bài thi đang lưu: ${escapeHtml(se.label)}</strong>
+          <span>Đã chọn ${seAnswered}/${se.items.length} câu · Còn lại ${formatTime(se.remainSec)}</span>
+        </div>
+        <div class="resume-actions">
+          <button class="btn btn-primary btn-sm" id="eBoxResumeBtn" type="button">Tiếp tục thi</button>
+          <button class="btn btn-ghost btn-sm" id="eBoxDiscardBtn" type="button">Bỏ bài dở</button>
+        </div>
+      `;
+      $('#eBoxResumeBtn').addEventListener('click', resumeExamSession);
+      $('#eBoxDiscardBtn').addEventListener('click', () => {
+        clearSavedExam();
+        renderResumeBanners();
+        showToast('Đã xóa bài thi đang dở.');
+      });
+    } else {
+      eBox.classList.add('hidden');
+      eBox.innerHTML = '';
+    }
+  }
+
   function applySetSwitch(targetSet) {
     if (targetSet === state.activeSet) return;
+    // Save any active in-progress session before switching
+    if (pSession && !$('#practiceRunner').classList.contains('hidden')) {
+      persistPracticeSession();
+    }
+    if (eSession && !eSession.finished && !$('#examRunner').classList.contains('hidden')) {
+      persistExamSession();
+    }
     if (eSession?.timerId) {
       clearInterval(eSession.timerId);
       eSession.timerId = null;
@@ -329,6 +629,7 @@
 
     updateSetTabs();
     renderDashboard();
+    renderResumeBanners();
     updatePracticeMatchInfo();
     updateExamSetupNote();
     if (activeView === 'flashcards') loadFlashDeck();
@@ -338,18 +639,7 @@
 
   $$('.set-tab').forEach(tab => {
     tab.addEventListener('click', () => {
-      const targetSet = tab.dataset.set;
-      if (targetSet === state.activeSet) return;
-      if (activeView === 'exam' && eSession?.timerId) {
-        showConfirm(
-          'Đang làm bài thi thử',
-          'Chuyển bộ câu hỏi sẽ hủy bài thi hiện tại đang tính giờ. Bạn có muốn chuyển không?',
-          'Chuyển bộ',
-          () => applySetSwitch(targetSet)
-        );
-        return;
-      }
-      applySetSwitch(targetSet);
+      applySetSwitch(tab.dataset.set);
     });
   });
 
@@ -359,8 +649,17 @@
     activeView = name;
     $$('.view').forEach(v => v.classList.toggle('active', v.id === `view-${name}`));
     $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
-    if (name === 'dashboard') renderDashboard();
-    if (name === 'practice') updatePracticeMatchInfo();
+    if (name === 'dashboard') {
+      renderDashboard();
+      renderResumeBanners();
+    }
+    if (name === 'practice') {
+      updatePracticeMatchInfo();
+      renderResumeBanners();
+    }
+    if (name === 'exam') {
+      renderResumeBanners();
+    }
     if (name === 'flashcards') ensureFlashcardsReady();
     if (name === 'bank') renderBank();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -546,14 +845,23 @@
         if (!imported || typeof imported !== 'object') throw new Error('bad');
         state = {
           theme: imported.theme === 'dark' ? 'dark' : 'light',
+          sound: imported.sound !== false,
           activeSet: imported.activeSet === 'set300' ? 'set300' : 'set150',
           stats: imported.stats && typeof imported.stats === 'object' ? imported.stats : {},
           flagged: Array.isArray(imported.flagged) ? imported.flagged : [],
-          examHistory: Array.isArray(imported.examHistory) ? imported.examHistory : []
+          examHistory: Array.isArray(imported.examHistory) ? imported.examHistory : [],
+          savedPractice: imported.savedPractice && typeof imported.savedPractice === 'object'
+            ? { set150: imported.savedPractice.set150 || null, set300: imported.savedPractice.set300 || null }
+            : { set150: null, set300: null },
+          savedExam: imported.savedExam && typeof imported.savedExam === 'object'
+            ? { set150: imported.savedExam.set150 || null, set300: imported.savedExam.set300 || null }
+            : { set150: null, set300: null }
         };
         saveState();
         applyTheme();
+        applySoundUI();
         renderDashboard();
+        renderResumeBanners();
         showToast('Đã khôi phục tiến độ ôn tập thành công.');
       } catch {
         showToast('Tệp JSON không hợp lệ. Vui lòng chọn tệp đã xuất trước đó.');
@@ -566,14 +874,17 @@
   $('#resetProgressBtn').addEventListener('click', () => {
     showConfirm(
       'Đặt lại toàn bộ tiến độ?',
-      'Thao tác này sẽ xóa thống kê đúng/sai, danh sách đánh dấu và lịch sử thi thử trên trình duyệt này.',
+      'Thao tác này sẽ xóa thống kê đúng/sai, danh sách đánh dấu, phiên đang lưu và lịch sử thi thử trên trình duyệt này.',
       'Đặt lại ngay',
       () => {
         const currentTheme = state.theme;
+        const currentSound = state.sound;
         state = defaultState();
         state.theme = currentTheme;
+        state.sound = currentSound;
         saveState();
         renderDashboard();
+        renderResumeBanners();
         showToast('Đã đặt lại toàn bộ dữ liệu ôn tập.');
       }
     );
@@ -622,10 +933,11 @@
     $('#practiceSetup').classList.add('hidden');
     $('#practiceSummary').classList.add('hidden');
     $('#practiceRunner').classList.remove('hidden');
+    persistPracticeSession();
     renderPracticeQuestion();
   }
 
-  function renderPracticeQuestion() {
+  function renderPracticeQuestion(justAnswered = false) {
     if (!pSession) return;
     const item = pSession.items[pSession.idx];
     const total = pSession.items.length;
@@ -649,14 +961,23 @@
 
     const optsHtml = item.options.map((text, idx) => {
       let cls = 'opt-btn';
+      let icon = '';
       if (answered) {
-        if (idx === item.answerIdx) cls += ' correct';
-        else if (idx === item.chosenIdx) cls += ' wrong';
+        if (idx === item.answerIdx) {
+          cls += ' correct';
+          if (justAnswered) cls += ' anim-correct';
+          icon = '<span class="opt-status-icon" aria-hidden="true">✓</span>';
+        } else if (idx === item.chosenIdx) {
+          cls += ' wrong';
+          if (justAnswered) cls += ' anim-wrong';
+          icon = '<span class="opt-status-icon" aria-hidden="true">✕</span>';
+        }
       }
       return `
         <button class="${cls}" data-idx="${idx}" type="button" ${answered ? 'disabled' : ''}>
           <span class="opt-letter">${LETTERS[idx]}</span>
           <span>${escapeHtml(text)}</span>
+          ${icon}
         </button>
       `;
     }).join('');
@@ -671,12 +992,26 @@
     const fb = $('#practiceFeedback');
     if (answered) {
       const ok = item.chosenIdx === item.answerIdx;
-      fb.className = `feedback-banner ${ok ? 'ok' : 'wrong'}`;
+      fb.className = `feedback-banner ${ok ? 'ok' : 'wrong'}${justAnswered ? ' anim-in' : ''}`;
       fb.textContent = ok
-        ? `Chính xác! Đáp án đúng là ${LETTERS[item.answerIdx]}.`
+        ? (pSession.streak >= 3 ? `Chính xác! Chuỗi đúng ${pSession.streak} câu liên tiếp.` : `Chính xác! Đáp án đúng là ${LETTERS[item.answerIdx]}.`)
         : `Chưa đúng. Đáp án đúng là ${LETTERS[item.answerIdx]}: ${item.options[item.answerIdx]}`;
+
+      if (justAnswered) {
+        const card = $('#practiceCard');
+        card.classList.remove('card-flash-ok', 'card-flash-wrong');
+        replayClass(card, ok ? 'card-flash-ok' : 'card-flash-wrong');
+        replayClass(ok ? $('#practiceRightCount') : $('#practiceWrongCount'), 'anim-bump');
+        if (ok) {
+          replayClass($('#practiceStreak'), 'anim-bump');
+          const correctBtn = $(`#practiceOptions .opt-btn[data-idx="${item.answerIdx}"]`);
+          spawnCorrectBurst(correctBtn);
+        }
+        playFeedbackSound(ok);
+      }
     } else {
       fb.className = 'feedback-banner hidden';
+      $('#practiceCard').classList.remove('card-flash-ok', 'card-flash-wrong');
     }
 
     $('#practicePrevBtn').disabled = pSession.idx === 0;
@@ -698,11 +1033,13 @@
       pSession.streak = 0;
     }
     recordAttempt(item.id, ok);
-    renderPracticeQuestion();
+    persistPracticeSession();
+    renderPracticeQuestion(true);
   }
 
   function finishPracticeSession() {
     if (!pSession) return;
+    clearSavedPractice();
     const total = pSession.items.length;
     const pct = total ? Math.round((pSession.right / total) * 100) : 0;
     const elapsed = Math.floor((Date.now() - pSession.startedAt) / 1000);
@@ -743,10 +1080,13 @@
 
   $('#startPracticeBtn').addEventListener('click', () => startPracticeSession());
   $('#practiceExitBtn').addEventListener('click', () => {
+    persistPracticeSession();
     $('#practiceRunner').classList.add('hidden');
     $('#practiceSummary').classList.add('hidden');
     $('#practiceSetup').classList.remove('hidden');
     updatePracticeMatchInfo();
+    renderResumeBanners();
+    showToast('Đã lưu phiên luyện. Lần sau vào bạn có thể làm tiếp!');
   });
   $('#practiceBookmarkBtn').addEventListener('click', () => {
     if (!pSession) return;
@@ -758,6 +1098,7 @@
   $('#practicePrevBtn').addEventListener('click', () => {
     if (!pSession || pSession.idx === 0) return;
     pSession.idx -= 1;
+    persistPracticeSession();
     renderPracticeQuestion();
   });
   $('#practiceNextBtn').addEventListener('click', () => {
@@ -765,6 +1106,7 @@
     if (pSession.idx >= pSession.items.length - 1) finishPracticeSession();
     else {
       pSession.idx += 1;
+      persistPracticeSession();
       renderPracticeQuestion();
     }
   });
@@ -832,6 +1174,22 @@
     return shuffleQ ? shuffle(result) : result;
   }
 
+  function startExamTimer() {
+    if (!eSession) return;
+    if (eSession.timerId) clearInterval(eSession.timerId);
+    eSession.timerId = setInterval(() => {
+      eSession.remainSec -= 1;
+      updateExamTimer();
+      if (eSession.remainSec % 5 === 0) persistExamSession();
+      if (eSession.remainSec <= 0) {
+        clearInterval(eSession.timerId);
+        eSession.timerId = null;
+        showToast('Hết giờ làm bài! Hệ thống tự động nộp bài.');
+        submitExam();
+      }
+    }, 1000);
+  }
+
   function startExam() {
     const activePreset = $('.preset-card.active');
     const maxLen = activeQuestions().length;
@@ -865,7 +1223,8 @@
       remainSec: totalSec,
       timerId: null,
       startedAt: Date.now(),
-      reviewFilter: 'all'
+      reviewFilter: 'all',
+      finished: false
     };
 
     $('#examSetup').classList.add('hidden');
@@ -873,17 +1232,8 @@
     $('#examRunner').classList.remove('hidden');
     $('#examLabelDisplay').textContent = label;
 
-    eSession.timerId = setInterval(() => {
-      eSession.remainSec -= 1;
-      updateExamTimer();
-      if (eSession.remainSec <= 0) {
-        clearInterval(eSession.timerId);
-        eSession.timerId = null;
-        showToast('Hết giờ làm bài! Hệ thống tự động nộp bài.');
-        submitExam();
-      }
-    }, 1000);
-
+    persistExamSession();
+    startExamTimer();
     updateExamTimer();
     renderExamQuestion();
     renderExamGrid();
@@ -946,6 +1296,7 @@
     $$('#examOptions .opt-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         item.chosenIdx = Number(btn.dataset.idx);
+        persistExamSession();
         renderExamQuestion();
         renderExamGrid();
       });
@@ -966,6 +1317,8 @@
 
   function submitExam() {
     if (!eSession) return;
+    eSession.finished = true;
+    clearSavedExam();
     if (eSession.timerId) {
       clearInterval(eSession.timerId);
       eSession.timerId = null;
@@ -1084,10 +1437,23 @@
   }
 
   $('#startExamBtn').addEventListener('click', startExam);
+  $('#examSaveExitBtn').addEventListener('click', () => {
+    if (!eSession) return;
+    persistExamSession();
+    if (eSession.timerId) {
+      clearInterval(eSession.timerId);
+      eSession.timerId = null;
+    }
+    $('#examRunner').classList.add('hidden');
+    $('#examSetup').classList.remove('hidden');
+    renderResumeBanners();
+    showToast('Đã tạm dừng & lưu bài thi. Lần sau vào bạn có thể thi tiếp!');
+  });
   $('#examSubmitBtn').addEventListener('click', requestSubmitExam);
   $('#examPrevBtn').addEventListener('click', () => {
     if (!eSession || eSession.idx === 0) return;
     eSession.idx -= 1;
+    persistExamSession();
     renderExamQuestion();
     renderExamGrid();
   });
@@ -1096,6 +1462,7 @@
     if (eSession.idx >= eSession.items.length - 1) requestSubmitExam();
     else {
       eSession.idx += 1;
+      persistExamSession();
       renderExamQuestion();
       renderExamGrid();
     }
@@ -1103,12 +1470,14 @@
   $('#examClearChoiceBtn').addEventListener('click', () => {
     if (!eSession) return;
     eSession.items[eSession.idx].chosenIdx = null;
+    persistExamSession();
     renderExamQuestion();
     renderExamGrid();
   });
   $('#examFlagBtn').addEventListener('click', () => {
     if (!eSession) return;
     eSession.items[eSession.idx].flagged = !eSession.items[eSession.idx].flagged;
+    persistExamSession();
     renderExamQuestion();
     renderExamGrid();
   });
@@ -1392,8 +1761,19 @@
     }
   });
 
+  // ==================== AUTO-SAVE ON LEAVE ====================
+  window.addEventListener('beforeunload', () => {
+    if (pSession && !$('#practiceRunner').classList.contains('hidden')) {
+      persistPracticeSession();
+    }
+    if (eSession && !eSession.finished && !$('#examRunner').classList.contains('hidden')) {
+      persistExamSession();
+    }
+  });
+
   // ==================== INIT ====================
   renderDashboard();
+  renderResumeBanners();
   updatePracticeMatchInfo();
   updateExamSetupNote();
 })();

@@ -262,6 +262,10 @@ button, input, select {
 [data-theme="dark"] .icon-sun { display: none; }
 [data-theme="dark"] .icon-moon { display: block; }
 
+.icon-sound-off { display: none; }
+#soundToggle.muted .icon-sound-on { display: none; }
+#soundToggle.muted .icon-sound-off { display: block; opacity: 0.7; }
+
 /* ==================== SET SWITCHER (2 PARTS) ==================== */
 .set-switcher-wrap {
   display: grid;
@@ -1110,6 +1114,125 @@ input[type="search"]:hover {
   cursor: default;
 }
 
+.opt-status-icon {
+  margin-left: auto;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.opt-btn.correct .opt-status-icon {
+  background: var(--ok);
+  color: #fff;
+}
+
+[data-theme="dark"] .opt-btn.correct .opt-status-icon {
+  color: #13161b;
+}
+
+.opt-btn.wrong .opt-status-icon {
+  background: var(--wrong);
+  color: #fff;
+}
+
+[data-theme="dark"] .opt-btn.wrong .opt-status-icon {
+  color: #13161b;
+}
+
+/* ==================== ANSWER EFFECTS ==================== */
+@keyframes optCorrectPop {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 45%, transparent); }
+  40% { transform: scale(1.018); box-shadow: 0 0 0 8px color-mix(in srgb, var(--ok) 0%, transparent); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
+}
+
+@keyframes optWrongShake {
+  0%, 100% { transform: translateX(0); }
+  16% { transform: translateX(-7px); }
+  34% { transform: translateX(7px); }
+  52% { transform: translateX(-5px); }
+  70% { transform: translateX(4px); }
+  86% { transform: translateX(-2px); }
+}
+
+@keyframes bannerReveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardFlashOk {
+  0% { border-color: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+  100% { border-color: var(--border); box-shadow: var(--shadow-sm); }
+}
+
+@keyframes cardFlashWrong {
+  0% { border-color: var(--wrong); box-shadow: 0 0 0 3px color-mix(in srgb, var(--wrong) 22%, transparent); }
+  100% { border-color: var(--border); box-shadow: var(--shadow-sm); }
+}
+
+@keyframes streakBump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+@keyframes burstParticle {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.35);
+  }
+}
+
+.opt-btn.anim-correct {
+  animation: optCorrectPop 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.opt-btn.anim-wrong {
+  animation: optWrongShake 0.44s ease;
+}
+
+.feedback-banner.anim-in {
+  animation: bannerReveal 0.28s ease;
+}
+
+.question-card.card-flash-ok {
+  animation: cardFlashOk 0.75s ease;
+}
+
+.question-card.card-flash-wrong {
+  animation: cardFlashWrong 0.75s ease;
+}
+
+.pill.anim-bump {
+  animation: streakBump 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.burst-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 150;
+  overflow: hidden;
+}
+
+.burst-dot {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: burstParticle 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 .feedback-banner {
   padding: 13px 16px;
   border-radius: 10px;
@@ -1662,6 +1785,60 @@ input[type="search"]:hover {
   text-align: center;
   font-size: 0.8rem;
   color: var(--ink-muted);
+}
+
+/* ==================== RESUME SAVED SESSIONS ==================== */
+.resume-area {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.resume-card,
+.resume-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 15px 18px;
+  border-radius: var(--radius-md);
+  background: var(--flag-soft);
+  border: 1.5px solid color-mix(in srgb, var(--flag) 45%, var(--border));
+}
+
+.resume-inline {
+  margin-bottom: 20px;
+}
+
+.resume-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resume-info strong {
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.resume-info span {
+  font-size: 0.83rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.resume-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.exam-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* ==================== QUESTION BANK ==================== */

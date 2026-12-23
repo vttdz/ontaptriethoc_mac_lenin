@@ -43,6 +43,18 @@
           </svg>
           <span id="pomodoroLabel">25:00</span>
         </button>
+        <button class="icon-btn" id="soundToggle" type="button" title="Bật / tắt âm thanh hiệu ứng" aria-label="Bật / tắt âm thanh hiệu ứng">
+          <svg class="icon-sound-on" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
         <button class="icon-btn" id="themeToggle" type="button" title="Chuyển giao diện sáng / tối" aria-label="Chuyển giao diện sáng / tối">
           <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"></circle>
@@ -99,6 +111,8 @@
         </div>
       </div>
 
+      <div id="resumeArea" class="resume-area hidden"></div>
+
       <div class="section-heading">
         <h2>Luyện nhanh theo trạng thái</h2>
         <p>Tập trung vào những câu còn yếu để tối ưu thời gian ôn thi.</p>
@@ -152,6 +166,7 @@
     <!-- ==================== VIEW: PRACTICE ==================== -->
     <section class="view" id="view-practice" aria-label="Luyện tập trắc nghiệm">
       <div id="practiceSetup" class="narrow-panel">
+        <div id="practiceResumeBox" class="resume-inline hidden"></div>
         <div class="panel-header">
           <h1>Luyện tập trắc nghiệm</h1>
           <p>Hiển thị đáp án và phản hồi ngay sau mỗi câu chọn. Hỗ trợ phím tắt <code>1–4</code> hoặc <code>A–D</code>, <code>Enter</code> chuyển câu, <code>F</code> đánh dấu.</p>
@@ -199,7 +214,7 @@
 
       <div id="practiceRunner" class="hidden">
         <div class="session-bar">
-          <button class="btn btn-ghost btn-sm" id="practiceExitBtn" type="button">← Đổi chủ đề</button>
+          <button class="btn btn-secondary btn-sm" id="practiceExitBtn" type="button" title="Lưu tiến độ phiên hiện tại để lần sau làm tiếp">Lưu &amp; tạm dừng</button>
           <div class="session-progress">
             <div class="bar-track"><div class="bar-fill" id="practiceBarFill"></div></div>
             <span id="practiceCounter">Câu 1 / 20</span>
@@ -258,6 +273,7 @@
     <!-- ==================== VIEW: EXAM ==================== -->
     <section class="view" id="view-exam" aria-label="Thi thử tính giờ">
       <div id="examSetup" class="narrow-panel">
+        <div id="examResumeBox" class="resume-inline hidden"></div>
         <div class="panel-header">
           <h1>Thi thử tính giờ</h1>
           <p>Mô phỏng đề thi trắc nghiệm đại học: không hiện đáp án khi đang làm bài, có bảng điều hướng câu hỏi, gắn cờ xem lại và chấm điểm hệ 10 tự động.</p>
@@ -326,7 +342,10 @@
             <span id="examAnsweredDisplay">Đã trả lời 0 / 20</span>
           </div>
           <div class="timer-pill" id="examTimer" aria-live="off">15:00</div>
-          <button class="btn btn-primary btn-sm" id="examSubmitBtn" type="button">Nộp bài</button>
+          <div class="exam-topbar-actions">
+            <button class="btn btn-secondary btn-sm" id="examSaveExitBtn" type="button" title="Tạm dừng đồng hồ và lưu bài thi để lần sau làm tiếp">Lưu &amp; làm sau</button>
+            <button class="btn btn-primary btn-sm" id="examSubmitBtn" type="button">Nộp bài</button>
+          </div>
         </div>
 
         <div class="exam-layout">
