@@ -340,8 +340,16 @@
 
         <div class="form-grid">
           <label class="field">
+            <span>Nguồn câu hỏi</span>
+            <select id="examSource">
+              <option value="current">Chỉ bộ đang chọn</option>
+              <option value="both">Gộp cả 2 bộ (449 câu)</option>
+              <option value="both-balanced">Cân bằng 50/50 cả 2 bộ</option>
+            </select>
+          </label>
+          <label class="field">
             <span>Số câu tùy chỉnh</span>
-            <input type="number" id="examCustomCount" min="5" max="299" value="20" />
+            <input type="number" id="examCustomCount" min="5" max="449" value="20" />
           </label>
           <label class="field">
             <span>Thời gian làm bài (phút)</span>

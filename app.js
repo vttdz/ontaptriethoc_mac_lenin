@@ -80,7 +80,7 @@
   }
 
   function activeHistory() {
-    return state.examHistory.filter(h => (h.setId || 'set150') === state.activeSet);
+    return state.examHistory.filter(h => (h.setId || 'set150') === state.activeSet || h.setId === 'both');
   }
 
   let state = loadState();
@@ -453,6 +453,7 @@
       label: eSession.label,
       items: eSession.items,
       idx: eSession.idx,
+      setId: eSession.setId || state.activeSet,
       totalSec: eSession.totalSec,
       remainSec: eSession.remainSec,
       savedAt: new Date().toISOString()
@@ -491,6 +492,7 @@
     if (eSession?.timerId) clearInterval(eSession.timerId);
     eSession = {
       label: saved.label || 'Bài thi thử',
+      setId: saved.setId || state.activeSet,
       items: saved.items,
       idx: Math.max(0, Math.min(saved.items.length - 1, saved.idx || 0)),
       totalSec: saved.totalSec || 900,
@@ -1395,12 +1397,30 @@
     scheduleExamAutoNext();
   }
 
-  function updateExamSetupNote() {
-    const maxLen = activeQuestions().length || 1;
-    const c = Math.max(5, Math.min(maxLen, parseInt($('#examCustomCount').value, 10) || 20));
-    const perQ = (10 / c).toFixed(2).replace('.', ',');
-    $('#examSetupNote').textContent = `${activeSetInfo().short} · Mỗi câu đúng tương đương ${perQ} điểm (thang 10).`;
+  function getExamSourcePool(sourceMode) {
+    if (sourceMode === 'both' || sourceMode === 'both-balanced') return QUESTIONS.slice();
+    return activeQuestions();
   }
+
+  function updateExamSetupNote() {
+    const sourceMode = $('#examSource')?.value || 'current';
+    const scope = $('#examScope')?.value || 'all';
+    const base = getExamSourcePool(sourceMode);
+    const filtered = (scope === 'all' || scope === 'balanced') ? base : base.filter(q => q.topic === scope);
+    const maxLen = filtered.length || 1;
+    const customInput = $('#examCustomCount');
+    if (customInput) customInput.max = String(maxLen);
+    const c = Math.max(5, Math.min(maxLen, parseInt(customInput?.value, 10) || 20));
+    const perQ = (10 / c).toFixed(2).replace('.', ',');
+    const sourceLabel = sourceMode === 'both'
+      ? `Cả 2 bộ (${filtered.length} câu)`
+      : sourceMode === 'both-balanced'
+        ? `Cân bằng 50/50 cả 2 bộ (${filtered.length} câu)`
+        : `${activeSetInfo().short} (${filtered.length} câu)`;
+    $('#examSetupNote').textContent = `${sourceLabel} · Mỗi câu đúng tương đương ${perQ} điểm (thang 10).`;
+  }
+  $('#examSource').addEventListener('change', updateExamSetupNote);
+  $('#examScope').addEventListener('change', updateExamSetupNote);
   $('#examCustomCount').addEventListener('input', () => {
     $$('.preset-card').forEach(p => p.classList.remove('active'));
     updateExamSetupNote();
@@ -1419,8 +1439,7 @@
     });
   });
 
-  function buildBalancedPool(count, shuffleQ) {
-    const base = activeQuestions();
+  function buildBalancedPool(base, count, shuffleQ) {
     const groups = TOPICS.map(t => {
       const items = base.filter(q => q.topic === t.id);
       return shuffleQ ? shuffle(items) : items;
@@ -1441,6 +1460,30 @@
     return shuffleQ ? shuffle(result) : result;
   }
 
+  function buildTwoSetBalancedPool(count, scope, shuffleQ) {
+    const filterTopic = arr => (scope === 'all' || scope === 'balanced') ? arr : arr.filter(q => q.topic === scope);
+    let p150 = filterTopic(QUESTIONS.filter(q => q.source === 'set150'));
+    let p300 = filterTopic(QUESTIONS.filter(q => q.source === 'set300'));
+    if (scope === 'balanced') {
+      p150 = buildBalancedPool(p150, p150.length, shuffleQ);
+      p300 = buildBalancedPool(p300, p300.length, shuffleQ);
+    } else if (shuffleQ) {
+      p150 = shuffle(p150);
+      p300 = shuffle(p300);
+    }
+
+    const half1 = Math.ceil(count / 2);
+    const half2 = count - half1;
+    let take1 = Math.min(half1, p150.length);
+    let take2 = Math.min(half2, p300.length);
+    // Fill shortfall from the other set if one set has fewer questions
+    if (take1 < half1) take2 = Math.min(p300.length, count - take1);
+    if (take2 < half2) take1 = Math.min(p150.length, count - take2);
+
+    const combined = [...p150.slice(0, take1), ...p300.slice(0, take2)];
+    return shuffleQ ? shuffle(combined) : combined;
+  }
+
   function startExamTimer() {
     if (!eSession) return;
     if (eSession.timerId) clearInterval(eSession.timerId);
@@ -1459,31 +1502,38 @@
 
   function startExam() {
     const activePreset = $('.preset-card.active');
-    const maxLen = activeQuestions().length;
-    const count = Math.max(5, Math.min(maxLen, parseInt($('#examCustomCount').value, 10) || 20));
-    const mins = Math.max(1, Math.min(240, parseInt($('#examCustomMins').value, 10) || 15));
+    const sourceMode = $('#examSource')?.value || 'current';
     const scope = $('#examScope').value;
     const shuffleQ = $('#examShuffleQ').checked;
     const shuffleOpt = $('#examShuffleOpt').checked;
 
+    const sourceBase = getExamSourcePool(sourceMode);
+    const filteredBase = (scope === 'all' || scope === 'balanced') ? sourceBase : sourceBase.filter(q => q.topic === scope);
+    const maxLen = filteredBase.length;
+    const count = Math.max(5, Math.min(maxLen, parseInt($('#examCustomCount').value, 10) || 20));
+    const mins = Math.max(1, Math.min(240, parseInt($('#examCustomMins').value, 10) || 15));
+
     let pool;
-    if (scope === 'balanced') {
-      pool = buildBalancedPool(count, shuffleQ);
-    } else if (scope === 'all') {
-      const items = filterByScope('all');
-      pool = (shuffleQ ? shuffle(items) : items).slice(0, count);
+    if (sourceMode === 'both-balanced') {
+      pool = buildTwoSetBalancedPool(count, scope, shuffleQ);
+    } else if (scope === 'balanced') {
+      pool = buildBalancedPool(sourceBase, count, shuffleQ);
     } else {
-      const items = filterByScope(scope);
-      pool = (shuffleQ ? shuffle(items) : items).slice(0, count);
+      pool = (shuffleQ ? shuffle(filteredBase) : filteredBase.slice()).slice(0, count);
     }
     if (pool.length === 0) return showToast('Không đủ câu hỏi trong phạm vi đã chọn.');
 
-    const label = activePreset ? activePreset.dataset.label : `Đề tùy chỉnh (${pool.length} câu)`;
+    const isCombined = sourceMode === 'both' || sourceMode === 'both-balanced';
+    const baseLabel = activePreset ? activePreset.dataset.label : `Đề tùy chỉnh (${pool.length} câu)`;
+    const label = isCombined
+      ? `${baseLabel} · Cả 2 bộ`
+      : baseLabel;
     const totalSec = mins * 60;
 
     if (eSession?.timerId) clearInterval(eSession.timerId);
     eSession = {
       label,
+      setId: isCombined ? 'both' : state.activeSet,
       items: pool.map(q => prepareItem(q, shuffleOpt)),
       idx: 0,
       totalSec,
@@ -1548,7 +1598,7 @@
 
     $('#examQNumber').textContent = `Câu ${eSession.idx + 1} / ${total}`;
     const topic = TOPIC_MAP[item.topic];
-    $('#examTopicTag').textContent = topic ? topic.short : 'Triết học';
+    $('#examTopicTag').textContent = `${topic ? topic.short : 'Triết học'} · ${formatSourceLabel(item)}`;
     $('#examStem').textContent = item.q;
 
     const fb = $('#examFlagBtn');
@@ -1612,7 +1662,7 @@
     const durationSec = Math.max(1, eSession.totalSec - eSession.remainSec);
 
     state.examHistory.unshift({
-      setId: state.activeSet,
+      setId: eSession.setId || state.activeSet,
       date: new Date().toISOString(),
       label: eSession.label,
       total,
