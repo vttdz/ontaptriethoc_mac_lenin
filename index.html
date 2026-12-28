@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ôn tập Triết học Mác - Lênin · 449 câu trắc nghiệm</title>
-  <meta name="description" content="Ứng dụng ôn tập 449 câu hỏi trắc nghiệm Triết học Mác - Lênin từ Bộ 150 câu và Bộ 300 câu chuẩn: luyện tập theo chủ đề, thi thử tính giờ, thẻ nhớ và ngân hàng câu hỏi." />
+  <title>Ôn tập 250 câu Lý thuyết Mô tô (2025)</title>
+  <meta name="description" content="Ứng dụng ôn tập 250 câu hỏi lý thuyết sát hạch lái xe mô tô (Cục CSGT - Bộ Công an, 2025) kèm 127 ảnh biển báo và sa hình: luyện tập theo khoảng câu, thi thử A1/A tính giờ, thẻ nhớ và ngân hàng câu hỏi." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
@@ -16,14 +16,14 @@
       <button class="brand" id="brandHomeBtn" type="button" aria-label="Về trang tổng quan">
         <span class="brand-mark" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-            <path d="M8 7h8M8 11h6"></path>
+            <circle cx="5.5" cy="17.5" r="3.5"></circle>
+            <circle cx="18.5" cy="17.5" r="3.5"></circle>
+            <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"></path>
           </svg>
         </span>
         <span class="brand-text">
-          <strong>Triết học Mác - Lênin</strong>
-          <small>449 câu hỏi ôn tập</small>
+          <strong>Lý thuyết Mô tô 250 câu</strong>
+          <small>Sát hạch lái xe · Cục CSGT 2025</small>
         </span>
       </button>
 
@@ -69,26 +69,15 @@
   </header>
 
   <main class="container" id="appMain">
-    <div class="set-switcher-wrap" role="tablist" aria-label="Chọn bộ câu hỏi">
-      <button class="set-tab active" data-set="set150" role="tab" aria-selected="true" type="button">
-        <strong>Bộ 150 câu đề thi</strong>
-        <span class="set-tab-meta" id="setTabMeta150">150 câu</span>
-      </button>
-      <button class="set-tab" data-set="set300" role="tab" aria-selected="false" type="button">
-        <strong>Bộ 300 câu chuẩn</strong>
-        <span class="set-tab-meta" id="setTabMeta300">299 câu hợp lệ</span>
-      </button>
-    </div>
-
     <!-- ==================== VIEW: DASHBOARD ==================== -->
     <section class="view active" id="view-dashboard" aria-label="Tổng quan ôn tập">
       <div class="hero-band">
         <div class="hero-copy">
-          <h1 id="heroTitle">Bộ 150 câu đề thi Triết học Mác - Lênin</h1>
-          <p class="hero-sub" id="heroSub">Ôn tập theo 4 mảng kiến thức trọng tâm để luyện phản xạ, thi thử tính giờ và ghi nhớ chủ động. Tiến độ của hai bộ được theo dõi riêng biệt.</p>
+          <h1 id="heroTitle">250 câu Lý thuyết Mô tô (2025)</h1>
+          <p class="hero-sub" id="heroSub">Bộ đề sát hạch lái xe cơ giới đường bộ của Cục Cảnh sát giao thông — chia <strong>5 chương</strong> kèm đủ <strong>127 hình biển báo &amp; sa hình</strong> rõ nét để luyện phản xạ và thi thử chuẩn A1/A.</p>
           <div class="hero-actions">
             <button class="btn btn-primary" id="quickPracticeBtn" type="button">Bắt đầu luyện tập</button>
-            <button class="btn btn-secondary" id="quickExamBtn" type="button">Vào thi thử ngay</button>
+            <button class="btn btn-secondary" id="quickExamBtn" type="button">Thi thử chuẩn 25 câu</button>
           </div>
         </div>
         <div class="hero-progress-card" id="heroProgressCard">
@@ -103,7 +92,7 @@
             </div>
           </div>
           <div class="ring-meta">
-            <div class="meta-row"><span>Đã luyện</span><strong id="statSeen">0 / 449</strong></div>
+            <div class="meta-row"><span>Đã luyện</span><strong id="statSeen">0 / 250</strong></div>
             <div class="meta-row"><span>Độ chính xác</span><strong id="statAccuracy">0%</strong></div>
             <div class="meta-row"><span>Cần ôn lại</span><strong class="text-wrong" id="statWrong">0 câu</strong></div>
             <div class="meta-row"><span>Đã đánh dấu</span><strong class="text-flag" id="statFlagged">0 câu</strong></div>
@@ -115,7 +104,7 @@
 
       <div class="section-heading">
         <h2>Luyện nhanh theo trạng thái</h2>
-        <p>Tập trung vào những câu còn yếu để tối ưu thời gian ôn thi.</p>
+        <p>Tập trung vào những câu còn yếu hoặc biển báo khó để tối ưu thời gian ôn thi.</p>
       </div>
       <div class="quick-grid">
         <button class="quick-card" id="dashRetryWrongBtn" type="button">
@@ -129,19 +118,19 @@
           <span>Xem lại những câu khó đã gắn cờ</span>
         </button>
         <button class="quick-card" id="dashUnseenBtn" type="button">
-          <span class="quick-badge badge-accent" id="dashUnseenCount">449</span>
+          <span class="quick-badge badge-accent" id="dashUnseenCount">250</span>
           <strong>Câu chưa làm</strong>
           <span>Quét sạch phần kiến thức còn mới</span>
         </button>
         <button class="quick-card" id="dashFlashBtn" type="button">
-          <span class="quick-badge badge-ok" id="dashFlashDue">449</span>
+          <span class="quick-badge badge-ok" id="dashFlashDue">250</span>
           <strong>Học bằng thẻ nhớ</strong>
-          <span>Lật thẻ ghi nhớ nhanh theo nhịp</span>
+          <span>Lật thẻ ghi nhớ biển báo &amp; sa hình</span>
         </button>
       </div>
 
       <div class="section-heading">
-        <h2>Bốn chủ đề trọng tâm</h2>
+        <h2>Năm chương trọng tâm (250 câu)</h2>
         <p>Chọn từng chương để luyện tập chuyên sâu hoặc mở thẻ nhớ.</p>
       </div>
       <div class="topic-grid" id="dashboardTopics"></div>
@@ -175,12 +164,13 @@
           <label class="field">
             <span>Phạm vi câu hỏi</span>
             <select id="practiceScope">
-              <option value="all">Tất cả chủ đề</option>
+              <option value="all">Tất cả 250 câu</option>
               <option value="range">Khoảng câu (từ câu → đến câu)</option>
-              <option value="cndvbc">Chủ nghĩa duy vật &amp; Vật chất - Ý thức</option>
-              <option value="pbcdv">Phép biện chứng duy vật</option>
-              <option value="llnt">Lý luận nhận thức &amp; Thực tiễn</option>
-              <option value="dvls">Chủ nghĩa duy vật lịch sử</option>
+              <option value="ch1">Chương I. Quy tắc giao thông (1–100)</option>
+              <option value="ch2">Chương II. Văn hóa &amp; PCCC (101–110)</option>
+              <option value="ch3">Chương III. Kỹ thuật lái xe (111–125)</option>
+              <option value="ch4">Chương IV. Báo hiệu đường bộ (126–215)</option>
+              <option value="ch5">Chương V. Sa hình &amp; Tình huống (216–250)</option>
               <option value="wrong">Chỉ câu từng trả lời sai</option>
               <option value="flagged">Chỉ câu đã đánh dấu</option>
               <option value="unseen">Chỉ câu chưa làm</option>
@@ -190,8 +180,7 @@
             <span>Số lượng câu</span>
             <select id="practiceCount">
               <option value="10">10 câu</option>
-              <option value="20" selected>20 câu</option>
-              <option value="30">30 câu</option>
+              <option value="25" selected>25 câu (chuẩn đề thi)</option>
               <option value="50">50 câu</option>
               <option value="999">Tất cả câu phù hợp</option>
             </select>
@@ -200,29 +189,29 @@
         <div id="practiceRangeRow" class="range-box">
           <div class="range-header">
             <strong>Luyện theo khoảng câu (từ câu → đến câu)</strong>
-            <span class="muted-text" id="practiceRangeHint">Nhập số hoặc bấm chọn nhanh bên dưới</span>
+            <span class="muted-text" id="practiceRangeHint">Nhập số hoặc bấm nút bên dưới để luyện theo khoảng</span>
           </div>
           <div class="range-inputs">
             <label class="field">
               <span>Từ câu</span>
-              <input type="number" id="practiceFrom" min="1" max="150" value="1" />
+              <input type="number" id="practiceFrom" min="1" max="250" value="1" />
             </label>
             <span class="range-sep" aria-hidden="true">→</span>
             <label class="field">
               <span>Đến câu</span>
-              <input type="number" id="practiceTo" min="1" max="150" value="50" />
+              <input type="number" id="practiceTo" min="1" max="250" value="50" />
             </label>
           </div>
           <div class="range-chips" id="practiceRangeChips"></div>
         </div>
         <div class="toggle-row">
           <label class="check-label">
-            <input type="checkbox" id="practiceShuffleQ" checked />
+            <input type="checkbox" id="practiceShuffleQ" />
             <span>Trộn ngẫu nhiên thứ tự câu hỏi</span>
           </label>
           <label class="check-label">
-            <input type="checkbox" id="practiceShuffleOpt" checked />
-            <span>Trộn ngẫu nhiên đáp án A, B, C, D</span>
+            <input type="checkbox" id="practiceShuffleOpt" />
+            <span>Trộn ngẫu nhiên đáp án</span>
           </label>
         </div>
         <div class="auto-next-row">
@@ -244,7 +233,7 @@
           </div>
         </div>
         <div class="panel-footer">
-          <span class="muted-text" id="practiceMatchInfo">Sẵn sàng 449 câu hỏi</span>
+          <span class="muted-text" id="practiceMatchInfo">Có 250 câu phù hợp</span>
           <button class="btn btn-primary" id="startPracticeBtn" type="button">Bắt đầu phiên luyện</button>
         </div>
       </div>
@@ -254,7 +243,7 @@
           <button class="btn btn-secondary btn-sm" id="practiceExitBtn" type="button" title="Lưu tiến độ phiên hiện tại để lần sau làm tiếp">Lưu &amp; tạm dừng</button>
           <div class="session-progress">
             <div class="bar-track"><div class="bar-fill" id="practiceBarFill"></div></div>
-            <span id="practiceCounter">Câu 1 / 20</span>
+            <span id="practiceCounter">Câu 1 / 25</span>
           </div>
           <div class="session-stats">
             <span class="pill pill-ok" id="practiceRightCount">Đúng 0</span>
@@ -266,8 +255,8 @@
         <article class="question-card" id="practiceCard">
           <div class="q-meta">
             <div class="q-tags">
-              <span class="tag" id="practiceTopicTag">Chủ đề</span>
-              <span class="tag tag-subtle" id="practiceOrigId">Câu gốc #1</span>
+              <span class="tag" id="practiceTopicTag">Chương</span>
+              <span class="tag tag-subtle" id="practiceOrigId">Câu #1</span>
             </div>
             <button class="bookmark-btn" id="practiceBookmarkBtn" type="button" title="Đánh dấu câu này (phím F)">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -277,6 +266,7 @@
             </button>
           </div>
           <h2 class="q-stem" id="practiceStem"></h2>
+          <div class="q-media hidden" id="practiceMedia"></div>
           <div class="options-list" id="practiceOptions"></div>
           <div class="feedback-banner hidden" id="practiceFeedback" role="status" aria-live="polite"></div>
           <div class="auto-progress-wrap hidden" id="practiceAutoBarWrap" aria-hidden="true">
@@ -315,55 +305,48 @@
       <div id="examSetup" class="narrow-panel">
         <div id="examResumeBox" class="resume-inline hidden"></div>
         <div class="panel-header">
-          <h1>Thi thử tính giờ</h1>
-          <p>Mô phỏng đề thi trắc nghiệm đại học: không hiện đáp án khi đang làm bài, có bảng điều hướng câu hỏi, gắn cờ xem lại và chấm điểm hệ 10 tự động.</p>
+          <h1>Thi thử sát hạch Mô tô</h1>
+          <p>Đề chuẩn <strong>25 câu / 19 phút</strong> (hạng A1 đạt từ <strong>21/25</strong> câu; hạng A đạt từ <strong>23/25</strong> câu). Không hiện đáp án khi đang làm bài, có bảng điều hướng và gắn cờ xem lại.</p>
         </div>
 
         <div class="preset-grid">
-          <button class="preset-card active" data-count="20" data-mins="15" data-label="Đề nhanh" type="button">
+          <button class="preset-card active" data-count="25" data-mins="19" data-label="Đề chuẩn A1/A" type="button">
+            <strong>Đề chuẩn A1/A</strong>
+            <span>25 câu · 19 phút</span>
+          </button>
+          <button class="preset-card" data-count="15" data-mins="10" data-label="Đề nhanh" type="button">
             <strong>Đề nhanh</strong>
-            <span>20 câu · 15 phút</span>
+            <span>15 câu · 10 phút</span>
           </button>
-          <button class="preset-card" data-count="40" data-mins="30" data-label="Đề giữa kỳ" type="button">
-            <strong>Đề giữa kỳ</strong>
-            <span>40 câu · 30 phút</span>
+          <button class="preset-card" data-count="50" data-mins="35" data-label="Đề nâng cao" type="button">
+            <strong>Đề nâng cao</strong>
+            <span>50 câu · 35 phút</span>
           </button>
-          <button class="preset-card" data-count="60" data-mins="45" data-label="Đề cuối kỳ" type="button">
-            <strong>Đề cuối kỳ</strong>
-            <span>60 câu · 45 phút</span>
-          </button>
-          <button class="preset-card" data-count="100" data-mins="60" data-label="Tổng duyệt" type="button">
+          <button class="preset-card" data-count="250" data-mins="120" data-label="Tổng duyệt" type="button">
             <strong>Tổng duyệt</strong>
-            <span>100 câu · 60 phút</span>
+            <span>250 câu · 120 phút</span>
           </button>
         </div>
 
         <div class="form-grid">
           <label class="field">
-            <span>Nguồn câu hỏi</span>
-            <select id="examSource">
-              <option value="current">Chỉ bộ đang chọn</option>
-              <option value="both">Gộp cả 2 bộ (449 câu)</option>
-              <option value="both-balanced">Cân bằng 50/50 cả 2 bộ</option>
-            </select>
-          </label>
-          <label class="field">
             <span>Số câu tùy chỉnh</span>
-            <input type="number" id="examCustomCount" min="5" max="449" value="20" />
+            <input type="number" id="examCustomCount" min="5" max="250" value="25" />
           </label>
           <label class="field">
             <span>Thời gian làm bài (phút)</span>
-            <input type="number" id="examCustomMins" min="1" max="240" value="15" />
+            <input type="number" id="examCustomMins" min="1" max="240" value="19" />
           </label>
           <label class="field">
             <span>Phạm vi đề</span>
             <select id="examScope">
-              <option value="all">Toàn bộ câu hỏi</option>
-              <option value="balanced">Cân bằng theo 4 chủ đề</option>
-              <option value="cndvbc">Chủ nghĩa duy vật &amp; Vật chất - Ý thức</option>
-              <option value="pbcdv">Phép biện chứng duy vật</option>
-              <option value="llnt">Lý luận nhận thức &amp; Thực tiễn</option>
-              <option value="dvls">Chủ nghĩa duy vật lịch sử</option>
+              <option value="balanced">Cân bằng theo 5 chương (khuyên dùng)</option>
+              <option value="all">Toàn bộ 250 câu</option>
+              <option value="ch1">Chương I. Quy tắc giao thông</option>
+              <option value="ch2">Chương II. Văn hóa &amp; PCCC</option>
+              <option value="ch3">Chương III. Kỹ thuật lái xe</option>
+              <option value="ch4">Chương IV. Báo hiệu đường bộ</option>
+              <option value="ch5">Chương V. Sa hình &amp; Tình huống</option>
             </select>
           </label>
         </div>
@@ -373,8 +356,8 @@
             <span>Trộn ngẫu nhiên thứ tự câu hỏi</span>
           </label>
           <label class="check-label">
-            <input type="checkbox" id="examShuffleOpt" checked />
-            <span>Trộn ngẫu nhiên đáp án A, B, C, D</span>
+            <input type="checkbox" id="examShuffleOpt" />
+            <span>Trộn ngẫu nhiên đáp án</span>
           </label>
         </div>
         <div class="auto-next-row">
@@ -389,7 +372,7 @@
           </label>
         </div>
         <div class="panel-footer">
-          <span class="muted-text" id="examSetupNote">Mỗi câu tương đương 0,5 điểm (thang 10).</span>
+          <span class="muted-text" id="examSetupNote">25 câu · Chuẩn đạt A1 ≥ 21/25 · A ≥ 23/25</span>
           <button class="btn btn-primary" id="startExamBtn" type="button">Bắt đầu làm bài</button>
         </div>
       </div>
@@ -397,10 +380,10 @@
       <div id="examRunner" class="hidden">
         <div class="exam-topbar">
           <div class="exam-title-wrap">
-            <strong id="examLabelDisplay">Đề nhanh</strong>
-            <span id="examAnsweredDisplay">Đã trả lời 0 / 20</span>
+            <strong id="examLabelDisplay">Đề chuẩn A1/A</strong>
+            <span id="examAnsweredDisplay">Đã trả lời 0 / 25</span>
           </div>
-          <div class="timer-pill" id="examTimer" aria-live="off">15:00</div>
+          <div class="timer-pill" id="examTimer" aria-live="off">19:00</div>
           <div class="exam-topbar-actions">
             <button class="btn btn-secondary btn-sm" id="examSaveExitBtn" type="button" title="Tạm dừng đồng hồ và lưu bài thi để lần sau làm tiếp">Lưu &amp; làm sau</button>
             <button class="btn btn-primary btn-sm" id="examSubmitBtn" type="button">Nộp bài</button>
@@ -411,8 +394,8 @@
           <article class="question-card">
             <div class="q-meta">
               <div class="q-tags">
-                <span class="tag" id="examQNumber">Câu 1 / 20</span>
-                <span class="tag tag-subtle" id="examTopicTag">Chủ đề</span>
+                <span class="tag" id="examQNumber">Câu 1 / 25</span>
+                <span class="tag tag-subtle" id="examTopicTag">Chương</span>
               </div>
               <button class="bookmark-btn" id="examFlagBtn" type="button" title="Gắn cờ xem lại (phím F)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -423,6 +406,7 @@
               </button>
             </div>
             <h2 class="q-stem" id="examStem"></h2>
+            <div class="q-media hidden" id="examMedia"></div>
             <div class="options-list" id="examOptions"></div>
             <div class="auto-progress-wrap hidden" id="examAutoBarWrap" aria-hidden="true">
               <div class="auto-progress-fill" id="examAutoBarFill"></div>
@@ -453,8 +437,8 @@
       <div id="examResult" class="narrow-panel hidden">
         <div class="result-banner">
           <div class="score-circle">
-            <strong id="examScore10">0.0</strong>
-            <span>/ 10 điểm</span>
+            <strong id="examScoreMain">0/25</strong>
+            <span id="examScoreSub">điểm đúng</span>
           </div>
           <div class="result-copy">
             <h2 id="examGradeLabel">Kết quả bài thi</h2>
@@ -487,20 +471,21 @@
     <section class="view" id="view-flashcards" aria-label="Thẻ nhớ ghi nhớ chủ động">
       <div class="flash-controls">
         <div class="flash-filter">
-          <label class="inline-label" for="flashTopic">Chủ đề:</label>
-          <select id="flashTopic" aria-label="Lọc chủ đề thẻ nhớ">
-            <option value="all">Tất cả chủ đề</option>
-            <option value="cndvbc">Vật chất &amp; Ý thức</option>
-            <option value="pbcdv">Phép biện chứng duy vật</option>
-            <option value="llnt">Lý luận nhận thức</option>
-            <option value="dvls">Duy vật lịch sử</option>
+          <label class="inline-label" for="flashTopic">Chương:</label>
+          <select id="flashTopic" aria-label="Lọc chương thẻ nhớ">
+            <option value="all">Toàn bộ 250 câu</option>
+            <option value="ch1">Chương I. Quy tắc giao thông</option>
+            <option value="ch2">Chương II. Văn hóa &amp; PCCC</option>
+            <option value="ch3">Chương III. Kỹ thuật lái xe</option>
+            <option value="ch4">Chương IV. Báo hiệu đường bộ</option>
+            <option value="ch5">Chương V. Sa hình &amp; Tình huống</option>
             <option value="weak">Chưa thuộc / Cần ôn</option>
             <option value="flagged">Đã đánh dấu</option>
           </select>
         </div>
         <div class="flash-right-tools">
           <button class="btn btn-ghost btn-sm" id="flashShuffleBtn" type="button">Trộn thẻ</button>
-          <span class="pill pill-subtle" id="flashCounter">1 / 449</span>
+          <span class="pill pill-subtle" id="flashCounter">1 / 250</span>
         </div>
       </div>
 
@@ -509,10 +494,11 @@
           <div class="flashcard-inner">
             <div class="flash-face flash-front">
               <div class="flash-meta">
-                <span class="tag" id="flashTopicTag">Chủ đề</span>
+                <span class="tag" id="flashTopicTag">Chương</span>
                 <span class="tag tag-subtle" id="flashOrigId">#1</span>
               </div>
               <p class="flash-question" id="flashQuestion"></p>
+              <div class="flash-media hidden" id="flashMedia"></div>
               <span class="flash-hint">Nhấn vào thẻ hoặc bấm phím Space để xem đáp án</span>
             </div>
             <div class="flash-face flash-back">
@@ -543,8 +529,8 @@
     <section class="view" id="view-bank" aria-label="Ngân hàng câu hỏi">
       <div class="bank-header">
         <div>
-          <h1 id="bankTitle">Ngân hàng Bộ 150 câu</h1>
-          <p id="bankSub">Tìm kiếm nhanh không phân biệt dấu tiếng Việt, lọc câu yếu và tra cứu đáp án.</p>
+          <h1 id="bankTitle">Ngân hàng 250 câu Lý thuyết Mô tô</h1>
+          <p id="bankSub">Tìm kiếm nhanh không phân biệt dấu tiếng Việt, xem biển báo &amp; sa hình rõ nét và tra cứu đáp án.</p>
         </div>
         <button class="btn btn-primary" id="bankPracticeFilteredBtn" type="button">Luyện tập bộ đang lọc</button>
       </div>
@@ -555,17 +541,19 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="search" id="bankSearch" placeholder="Tìm theo từ khóa (vd: lênin, cơ sở hạ tầng, chân lý)..." aria-label="Tìm kiếm câu hỏi" />
+          <input type="search" id="bankSearch" placeholder="Tìm theo từ khóa (vd: biển báo cấm, tốc độ, cứu thương)..." aria-label="Tìm kiếm câu hỏi" />
         </div>
-        <select id="bankTopicFilter" aria-label="Lọc theo chủ đề">
-          <option value="all">Tất cả chủ đề</option>
-          <option value="cndvbc">Vật chất &amp; Ý thức</option>
-          <option value="pbcdv">Phép biện chứng</option>
-          <option value="llnt">Lý luận nhận thức</option>
-          <option value="dvls">Duy vật lịch sử</option>
+        <select id="bankTopicFilter" aria-label="Lọc theo chương">
+          <option value="all">Tất cả 5 chương</option>
+          <option value="ch1">Chương I. Quy tắc giao thông</option>
+          <option value="ch2">Chương II. Văn hóa &amp; PCCC</option>
+          <option value="ch3">Chương III. Kỹ thuật lái xe</option>
+          <option value="ch4">Chương IV. Báo hiệu đường bộ</option>
+          <option value="ch5">Chương V. Sa hình &amp; Tình huống</option>
         </select>
         <select id="bankStatusFilter" aria-label="Lọc theo trạng thái">
           <option value="all">Mọi trạng thái</option>
+          <option value="with-img">Có hình ảnh (127 câu)</option>
           <option value="wrong">Đã trả lời sai</option>
           <option value="flagged">Đã đánh dấu</option>
           <option value="mastered">Đã nắm vững</option>
@@ -577,10 +565,16 @@
         </label>
       </div>
 
-      <div class="bank-meta-line" id="bankMetaLine">Hiển thị 449 / 449 câu</div>
+      <div class="bank-meta-line" id="bankMetaLine">Hiển thị 250 / 250 câu</div>
       <div class="bank-list" id="bankList"></div>
     </section>
   </main>
+
+  <!-- Image Lightbox -->
+  <div class="lightbox hidden" id="imgLightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+    <button class="lightbox-close" id="lightboxCloseBtn" type="button" aria-label="Đóng ảnh">✕</button>
+    <img id="lightboxImg" src="" alt="Hình minh họa câu hỏi" />
+  </div>
 
   <!-- Confirm Modal -->
   <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
